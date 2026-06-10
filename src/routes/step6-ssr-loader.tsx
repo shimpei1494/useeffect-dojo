@@ -1,20 +1,13 @@
-import {
-  Alert,
-  Badge,
-  Group,
-  Loader,
-  ScrollArea,
-  Stack,
-  Text,
-  TextInput,
-  Title,
-} from "@mantine/core";
+import { Alert, Badge, Group, Loader, ScrollArea, Stack, Text, TextInput } from "@mantine/core";
+import { IconCode } from "@tabler/icons-react";
 import { createFileRoute, useNavigate, useRouterState } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
 import { useState } from "react";
 
 import { CodeTabsBlock } from "../components/CodeBlock";
-import { phrases } from "../content/phrases";
+import { StepHeader } from "../components/StepHeader";
+import { StepPager } from "../components/StepPager";
+import { getStep } from "../content/steps";
 import { searchItemsWithDelay } from "../server/search";
 
 // Step 4 と同じモック検索ロジックを server function 化したもの。
@@ -45,15 +38,7 @@ function Step6Page() {
 
   return (
     <Stack gap="md" maw={1100}>
-      <Group gap="sm">
-        <Badge size="lg" variant="filled">
-          Step 6
-        </Badge>
-        <Title order={2}>そもそもクライアントで取らない（SSR / loader 編）</Title>
-      </Group>
-      <Alert color="yellow" icon={<span>💡</span>} title="このStepの判断基準" variant="light">
-        <Text fw={600}>{phrases.step6}</Text>
-      </Alert>
+      <StepHeader step={getStep("/step6-ssr-loader")} />
       <Text size="sm">
         Step 4 とまったく同じ検索ページ（同じ検索ロジック・同じ300〜2000ms遅延）を、TanStack Start
         の
@@ -98,7 +83,7 @@ function Step6Page() {
 
       <Alert
         color="blue"
-        icon={<span>🔎</span>}
+        icon={<IconCode size={20} />}
         title="SSRされていることを確認するには"
         variant="light"
       >
@@ -128,6 +113,7 @@ function Step6Page() {
           はそれ自体が目的ではなく、useEffect を減らす手段の一つです。
         </Text>
       </Stack>
+      <StepPager step={getStep("/step6-ssr-loader")} />
     </Stack>
   );
 }

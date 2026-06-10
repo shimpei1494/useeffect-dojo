@@ -1,27 +1,25 @@
-import {
-  Alert,
-  Badge,
-  Grid,
-  Group,
-  Paper,
-  SegmentedControl,
-  Stack,
-  Text,
-  Title,
-} from "@mantine/core";
+import { Center, Grid, Paper, SegmentedControl, Stack, Text } from "@mantine/core";
+import type { Icon } from "@tabler/icons-react";
 import { type ReactNode, useState } from "react";
 
+import type { StepMeta } from "../content/steps";
 import { CodeBlock } from "./CodeBlock";
 import { EventLogPanel, EventLogProvider, useEventLog } from "./EventLog";
 import { NetworkLogPanel, NetworkLogProvider } from "./NetworkLog";
+import { StepHeader } from "./StepHeader";
+import { StepPager } from "./StepPager";
 
 // 各Stepページの骨格。Bad / Good の切り替え・デモ表示・可視化パネル・コード表示をまとめる。
 
 interface DemoVariant {
-  /** 切り替えボタンのラベル（例: "Bad 😈"） */
+  /** 切り替えボタンのラベル（例: "Bad"） */
   label: string;
   /** 内部値（例: "bad"） */
   value: string;
+  /** 切り替えボタンに添えるアイコン */
+  icon?: Icon;
+  /** アイコンの色（Mantineのカラー名） */
+  iconColor?: string;
   /** このバリアントの説明 */
   description?: ReactNode;
   /** デモ本体 */
@@ -33,33 +31,22 @@ interface DemoVariant {
 }
 
 interface DemoLayoutProps {
-  /** "Step 1" など */
-  stepLabel: string;
-  title: string;
-  /** このStepで学ぶ判断基準フレーズ */
-  phrase: string;
+  /** このページの Step メタデータ（content/steps.ts の getStep で取得） */
+  step: StepMeta;
   /** お題の説明 */
   description?: ReactNode;
   variants: DemoVariant[];
   defaultVariant?: string;
-  /** Step 4 / 6 など fetch を扱うデモで true にする */
+  /** Step 4 / 5 など fetch を扱うデモで true にする */
   showNetworkLog?: boolean;
-  /** 最下部に置く追加コンテンツ（補足説明など） */
+  /** コード表示の下に置く追加コンテンツ（補足説明など） */
   children?: ReactNode;
 }
 
 export function DemoLayout(props: DemoLayoutProps) {
   return (
     <Stack gap="md" maw={1100}>
-      <Group gap="sm">
-        <Badge size="lg" variant="filled">
-          {props.stepLabel}
-        </Badge>
-        <Title order={2}>{props.title}</Title>
-      </Group>
-      <Alert color="yellow" icon={<span>💡</span>} title="このStepの判断基準" variant="light">
-        <Text fw={600}>{props.phrase}</Text>
-      </Alert>
+      <StepHeader step={props.step} />
       {props.description ? <div>{props.description}</div> : null}
       <EventLogProvider>
         <NetworkLogProvider>
@@ -67,7 +54,23 @@ export function DemoLayout(props: DemoLayoutProps) {
         </NetworkLogProvider>
       </EventLogProvider>
       {props.children}
+      <StepPager step={props.step} />
     </Stack>
+  );
+}
+
+function VariantLabel({ variant }: { variant: DemoVariant }) {
+  if (!variant.icon) {
+    return variant.label;
+  }
+  return (
+    <Center style={{ gap: 6 }}>
+      <variant.icon
+        color={variant.iconColor ? `var(--mantine-color-${variant.iconColor}-6)` : undefined}
+        size={16}
+      />
+      <span>{variant.label}</span>
+    </Center>
   );
 }
 
@@ -91,7 +94,7 @@ function DemoBody({ defaultVariant, showNetworkLog = false, variants }: DemoLayo
     <Stack gap="md">
       {variants.length > 1 ? (
         <SegmentedControl
-          data={variants.map((v) => ({ label: v.label, value: v.value }))}
+          data={variants.map((v) => ({ label: <VariantLabel variant={v} />, value: v.value }))}
           onChange={handleSwitch}
           value={selected}
         />

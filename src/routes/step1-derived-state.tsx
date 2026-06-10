@@ -1,4 +1,5 @@
 import { Group, List, Stack, Text, TextInput } from "@mantine/core";
+import { IconBug, IconCircleCheck } from "@tabler/icons-react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 
@@ -6,7 +7,7 @@ import { CodeBlock } from "../components/CodeBlock";
 import { DemoLayout } from "../components/DemoLayout";
 import { useEventLog, useRenderLogger } from "../components/EventLog";
 import { RenderCounter, useRenderCount } from "../components/RenderCounter";
-import { phrases } from "../content/phrases";
+import { getStep } from "../content/steps";
 
 export const Route = createFileRoute("/step1-derived-state")({
   component: Step1Page,
@@ -179,16 +180,16 @@ function Step1Page() {
           では入力のたびに effect が走り、そのあとにもう1回レンダーが発生します）。
         </Text>
       }
-      phrase={phrases.step1}
-      stepLabel="Step 1"
-      title="派生状態に useEffect は要らない"
+      step={getStep("/step1-derived-state")}
       variants={[
         {
           code: badCode,
           demo: <BadDemo />,
           description:
             "フィルター結果を state に持ち、useEffect で同期するパターン。動きはしますが、1入力ごとに古い結果で1回レンダー → effect → setState でもう1回レンダー、と無駄が発生します。",
-          label: "Bad 😈",
+          icon: IconBug,
+          iconColor: "red",
+          label: "Bad",
           value: "bad",
         },
         {
@@ -196,7 +197,9 @@ function Step1Page() {
           demo: <GoodDemo />,
           description:
             "フィルター結果はレンダー中に計算するだけ。state も effect も消え、1入力 = 1レンダーになります。イベントログから effect の行が消えることを確認してください。",
-          label: "Good 😇",
+          icon: IconCircleCheck,
+          iconColor: "teal",
+          label: "Good",
           value: "good",
         },
       ]}

@@ -1,4 +1,16 @@
-import { Alert, Badge, Card, Grid, Group, Paper, Stack, Text, Title } from "@mantine/core";
+import {
+  Alert,
+  Badge,
+  Card,
+  Grid,
+  Group,
+  Paper,
+  Stack,
+  Text,
+  ThemeIcon,
+  Title,
+} from "@mantine/core";
+import { IconArrowDown, IconArrowRight, IconBulb, IconCheck } from "@tabler/icons-react";
 import { Link, createFileRoute } from "@tanstack/react-router";
 
 import { steps } from "../content/steps";
@@ -50,7 +62,12 @@ function Home() {
         </Text>
       </Stack>
 
-      <Alert color="yellow" icon={<span>💡</span>} title="このアプリの結論を先に" variant="light">
+      <Alert
+        color="yellow"
+        icon={<IconBulb size={20} />}
+        title="このアプリの結論を先に"
+        variant="light"
+      >
         <Text size="sm">
           useEffect は「外部システムとの同期」のための最後の手段です。Step 0
           から順に進むと、「実は要らなかった」典型パターン（Step
@@ -74,11 +91,15 @@ function Home() {
             >
               <Stack gap="xs">
                 <Group gap="xs">
-                  <Text fz={24}>{step.emoji}</Text>
-                  <Badge variant="filled">{step.stepLabel}</Badge>
+                  <ThemeIcon color={step.color} radius="md" size={36} variant="light">
+                    <step.icon size={22} />
+                  </ThemeIcon>
+                  <Badge color={step.color} variant="filled">
+                    {step.stepLabel}
+                  </Badge>
                 </Group>
                 <Text fw={700}>{step.title}</Text>
-                <Text c="blue.7" fw={600} size="xs">
+                <Text c={`${step.color}.7`} fw={600} size="xs">
                   「{step.phrase}」
                 </Text>
                 <Text c="dimmed" size="xs">
@@ -100,23 +121,32 @@ function Home() {
             <Stack gap={4} key={row.step}>
               <Paper p="sm" radius="md" withBorder>
                 <Group justify="space-between" wrap="nowrap">
-                  <div>
+                  <Stack gap={4}>
                     <Text fw={600} size="sm">
                       {index + 1}. {row.question}
                     </Text>
-                    <Text c="teal.7" size="sm">
-                      YES → {row.answer}
-                    </Text>
-                  </div>
+                    <Group gap={6} wrap="nowrap">
+                      <ThemeIcon color="teal" radius="xl" size="sm" variant="light">
+                        <IconCheck size={12} />
+                      </ThemeIcon>
+                      <Text c="teal.7" size="sm">
+                        YES <IconArrowRight size={12} style={{ verticalAlign: "middle" }} />{" "}
+                        {row.answer}
+                      </Text>
+                    </Group>
+                  </Stack>
                   <Badge color="gray" style={{ flexShrink: 0 }} variant="light">
                     {row.step}
                   </Badge>
                 </Group>
               </Paper>
               {index < flowchart.length - 1 ? (
-                <Text c="dimmed" size="xs" ta="center">
-                  NO ↓
-                </Text>
+                <Group gap={4} justify="center">
+                  <Text c="dimmed" size="xs">
+                    NO
+                  </Text>
+                  <IconArrowDown color="var(--mantine-color-dimmed)" size={14} />
+                </Group>
               ) : null}
             </Stack>
           ))}

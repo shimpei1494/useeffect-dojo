@@ -1,4 +1,5 @@
 import { Badge, Group, Text, Tooltip } from "@mantine/core";
+import { IconInfoCircle } from "@tabler/icons-react";
 import { useRef } from "react";
 
 // レンダー回数の可視化。
@@ -39,8 +40,8 @@ export function RenderCounter({
         <Badge color={count > 0 ? "indigo" : "gray"} size="lg" variant="filled">
           {count}
         </Badge>
-        <Text c="dimmed" size="xs">
-          ⓘ
+        <Text c="dimmed" lh={0}>
+          <IconInfoCircle size={14} />
         </Text>
       </Group>
     </Tooltip>

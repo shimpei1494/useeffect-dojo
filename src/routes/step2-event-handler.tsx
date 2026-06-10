@@ -1,11 +1,12 @@
 import { Alert, Button, Group, Stack, Text, TextInput } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
+import { IconBug, IconCircleCheck } from "@tabler/icons-react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 
 import { DemoLayout } from "../components/DemoLayout";
 import { useEventLog, useRenderLogger } from "../components/EventLog";
-import { phrases } from "../content/phrases";
+import { getStep } from "../content/steps";
 
 export const Route = createFileRoute("/step2-event-handler")({
   component: Step2Page,
@@ -146,16 +147,16 @@ function Step2Page() {
           してみてください。
         </Text>
       }
-      phrase={phrases.step2}
-      stepLabel="Step 2"
-      title="イベント起因の処理はイベントハンドラへ"
+      step={getStep("/step2-event-handler")}
       variants={[
         {
           code: badCode,
           demo: <BadForm />,
           description:
             "submitted state を useEffect で監視して通知を出すパターン。初回マウントのガードが要る・2回目の送信で通知が出ない・直すには余計な setState が要る、と歪みが連鎖します。",
-          label: "Bad 😈",
+          icon: IconBug,
+          iconColor: "red",
+          label: "Bad",
           value: "bad",
         },
         {
@@ -163,7 +164,9 @@ function Step2Page() {
           demo: <GoodForm />,
           description:
             "送信ハンドラの中で直接通知を呼ぶパターン。何度送信しても毎回通知が出て、ガードもリセットも不要。イベントログも「event → 通知」だけのシンプルな経路になります。",
-          label: "Good 😇",
+          icon: IconCircleCheck,
+          iconColor: "teal",
+          label: "Good",
           value: "good",
         },
       ]}

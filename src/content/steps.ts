@@ -1,3 +1,14 @@
+import {
+  IconBellRinging,
+  IconClock,
+  IconCloudDownload,
+  IconFishHook,
+  IconKey,
+  IconListSearch,
+  IconRocket,
+} from "@tabler/icons-react";
+import type { Icon } from "@tabler/icons-react";
+
 import { phrases } from "./phrases";
 
 // サイドバーとトップページのカード一覧で使う Step メタデータ。
@@ -14,12 +25,16 @@ export interface StepMeta {
   phrase: string;
   /** トップページのカードに表示する短い説明 */
   summary: string;
-  emoji: string;
+  /** Stepを象徴するアイコン（Tabler Icons） */
+  icon: Icon;
+  /** Stepのテーマカラー（Mantineのカラー名） */
+  color: string;
 }
 
 export const steps: StepMeta[] = [
   {
-    emoji: "⏰",
+    color: "blue",
+    icon: IconClock,
     path: "/step0-what-is-effect",
     phrase: phrases.step0,
     stepLabel: "Step 0",
@@ -28,7 +43,8 @@ export const steps: StepMeta[] = [
     title: "useEffectとは何か",
   },
   {
-    emoji: "🔍",
+    color: "teal",
+    icon: IconListSearch,
     path: "/step1-derived-state",
     phrase: phrases.step1,
     stepLabel: "Step 1",
@@ -37,7 +53,8 @@ export const steps: StepMeta[] = [
     title: "派生状態に useEffect は要らない",
   },
   {
-    emoji: "🔔",
+    color: "orange",
+    icon: IconBellRinging,
     path: "/step2-event-handler",
     phrase: phrases.step2,
     stepLabel: "Step 2",
@@ -45,7 +62,8 @@ export const steps: StepMeta[] = [
     title: "イベント起因の処理はハンドラへ",
   },
   {
-    emoji: "🔑",
+    color: "grape",
+    icon: IconKey,
     path: "/step3-reset-with-key",
     phrase: phrases.step3,
     stepLabel: "Step 3",
@@ -54,7 +72,8 @@ export const steps: StepMeta[] = [
     title: "state リセットは key で",
   },
   {
-    emoji: "🌊",
+    color: "red",
+    icon: IconCloudDownload,
     path: "/step4-data-fetching",
     phrase: phrases.step4,
     stepLabel: "Step 4",
@@ -63,7 +82,8 @@ export const steps: StepMeta[] = [
     title: "データフェッチの闇",
   },
   {
-    emoji: "🪝",
+    color: "cyan",
+    icon: IconFishHook,
     path: "/step5-custom-hooks",
     phrase: phrases.step5,
     stepLabel: "Step 5",
@@ -72,7 +92,8 @@ export const steps: StepMeta[] = [
     title: "カスタムフックで隠蔽する",
   },
   {
-    emoji: "🚀",
+    color: "indigo",
+    icon: IconRocket,
     path: "/step6-ssr-loader",
     phrase: phrases.step6,
     stepLabel: "Step 6",
@@ -81,3 +102,12 @@ export const steps: StepMeta[] = [
     title: "そもそもクライアントで取らない（SSR / loader 編）",
   },
 ];
+
+/** パスから Step メタデータを引く（各Stepページとページャーで使用） */
+export function getStep(path: string): StepMeta {
+  const step = steps.find((s) => s.path === path);
+  if (!step) {
+    throw new Error(`未定義のStepパスです: ${path}`);
+  }
+  return step;
+}

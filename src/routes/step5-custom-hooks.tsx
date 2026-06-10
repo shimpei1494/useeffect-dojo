@@ -1,4 +1,5 @@
 import { Alert, Badge, Group, Paper, Stack, Text } from "@mantine/core";
+import { IconBolt, IconCode, IconFishHook, IconTarget } from "@tabler/icons-react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 
@@ -6,7 +7,7 @@ import { CodeBlock } from "../components/CodeBlock";
 import { DemoLayout } from "../components/DemoLayout";
 import { useEventLog } from "../components/EventLog";
 import { FetchLogged, SearchView, searchUrl } from "../components/SearchDemo";
-import { phrases } from "../content/phrases";
+import { getStep } from "../content/steps";
 import { useDebounce } from "../hooks/useDebounce";
 import { useFetch } from "../hooks/useFetch";
 import { useWindowSize } from "../hooks/useWindowSize";
@@ -205,17 +206,17 @@ function Step5Page() {
           の検索へのデバウンス適用です。
         </Text>
       }
-      phrase={phrases.step5}
       showNetworkLog
-      stepLabel="Step 5"
-      title="カスタムフックで隠蔽する"
+      step={getStep("/step5-custom-hooks")}
       variants={[
         {
           code: badCode,
           demo: <WindowSizeBad />,
           description:
             "コンポーネント内に resize リスナーの useEffect をベタ書きした版。バグではありませんが、ウィンドウサイズを使うコンポーネント全部にこの定型文が増殖していきます。",
-          label: "Bad 😐 ベタ書き",
+          icon: IconCode,
+          iconColor: "orange",
+          label: "Bad: ベタ書き",
           value: "bad",
         },
         {
@@ -223,7 +224,9 @@ function Step5Page() {
           demo: <WindowSizeGood />,
           description:
             "useWindowSize() の呼び出し1行に隠蔽した版。挙動は同じまま、コンポーネントには「何を表示するか」だけが残ります。「何と同期しているか」がフック名で読めるのもポイント。",
-          label: "Good 😇 フック化",
+          icon: IconFishHook,
+          iconColor: "teal",
+          label: "Good: フック化",
           value: "good",
         },
         {
@@ -235,7 +238,9 @@ function Step5Page() {
           ),
           description:
             "Step 4 の検索ボックスに自作 useDebounce を組み合わせた版。「react」と打って手を止めると、リクエストは最後の1回だけ。ネットワークログを Step 4 と見比べてください。",
-          label: "応用 ⚡ デバウンス検索",
+          icon: IconBolt,
+          iconColor: "yellow",
+          label: "応用: デバウンス検索",
           value: "debounce",
         },
       ]}
@@ -252,7 +257,7 @@ function Step5Page() {
             実務では: まずライブラリのフックを探す
           </Text>
           <CodeBlock code={mantineHooksCode} title="Mantine Hooks の例" />
-          <Alert color="teal" icon={<span>🎯</span>} variant="light">
+          <Alert color="teal" icon={<IconTarget size={20} />} variant="light">
             <Text size="sm">
               ここまでの戦略まとめ: ①そもそも useEffect が不要なら書かない（Step 1〜3）
               ②消せないなら自作フックに閉じ込める（このStep）

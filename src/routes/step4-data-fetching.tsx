@@ -1,4 +1,5 @@
 import { Alert, Stack, Text } from "@mantine/core";
+import { IconBug, IconFishHook, IconHourglass, IconSparkles, IconTool } from "@tabler/icons-react";
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
@@ -6,7 +7,7 @@ import { useEffect, useState } from "react";
 import { DemoLayout } from "../components/DemoLayout";
 import { useEventLog } from "../components/EventLog";
 import { FetchLogged, SearchView, searchUrl } from "../components/SearchDemo";
-import { phrases } from "../content/phrases";
+import { getStep } from "../content/steps";
 import { useFetch } from "../hooks/useFetch";
 import { SEARCH_DELAY_MAX_MS, SEARCH_DELAY_MIN_MS, type SearchResponse } from "../server/search";
 
@@ -296,7 +297,7 @@ function Step4Page() {
             して、入力し終わったあとの結果がどうなるか観察してください。ネットワークログの「逆転!」
             バッジが、先に出したリクエストが後から返ってきた瞬間です。
           </Text>
-          <Alert color="orange" icon={<span>🐢</span>} variant="light">
+          <Alert color="orange" icon={<IconHourglass size={20} />} variant="light">
             この検索APIは、レースコンディションを再現しやすくするため
             <Text component="span" fw={600}>
               わざと {SEARCH_DELAY_MIN_MS}〜{SEARCH_DELAY_MAX_MS}ms のランダム遅延
@@ -305,10 +306,8 @@ function Step4Page() {
           </Alert>
         </Stack>
       }
-      phrase={phrases.step4}
       showNetworkLog
-      stepLabel="Step 4"
-      title="データフェッチの闇"
+      step={getStep("/step4-data-fetching")}
       variants={[
         {
           code: badCode,
@@ -319,7 +318,9 @@ function Step4Page() {
           ),
           description:
             "素朴な useEffect fetch。「react」と素早く打つと、打ち終わったのに古いクエリの結果が表示されることがあります（赤いアラートが出たら再現成功）。マウント直後に同じリクエストが2連発するのは StrictMode の二重実行です。",
-          label: "Bad 😈",
+          icon: IconBug,
+          iconColor: "red",
+          label: "Bad",
           value: "bad",
         },
         {
@@ -332,6 +333,7 @@ function Step4Page() {
           ),
           description:
             "ignore フラグ + クリーンアップで「正しく書いた」版。ネットワーク上の逆転は今も起きています（ログ参照）が、古い応答を捨てるのでUIは壊れません。ただ、この定型文を fetch のたびに書くのは現実的ではありません。",
+          icon: IconTool,
           label: "Fix1 正しく書く",
           value: "fix1",
         },
@@ -345,6 +347,7 @@ function Step4Page() {
           ),
           description:
             "Fix1 のロジックを useFetch カスタムフックに封じ込めた版。挙動は Fix1 と同じまま、コンポーネント側は実質3行に。「正しさ」をフックの中に閉じ込めて再利用するのがポイントです。",
+          icon: IconFishHook,
           label: "Fix2 隠蔽する",
           value: "fix2",
         },
@@ -357,6 +360,7 @@ function Step4Page() {
           ),
           description:
             "TanStack Query 版。「react」と打ってからバックスペースで「rea」に戻ってみてください。ネットワークログに新しいリクエストが増えません（キャッシュから即表示）。「error」で検索すると自動リトライが走る様子も見えます。",
+          icon: IconSparkles,
           label: "Fix3 ライブラリ",
           value: "fix3",
         },

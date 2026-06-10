@@ -1,10 +1,11 @@
 import { Alert, Button, Paper, Stack, Switch, Text } from "@mantine/core";
+import { IconBug, IconCircleCheck, IconFlask, IconRefresh } from "@tabler/icons-react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 
 import { DemoLayout } from "../components/DemoLayout";
 import { type LogFn, useEventLog } from "../components/EventLog";
-import { phrases } from "../content/phrases";
+import { getStep } from "../content/steps";
 
 export const Route = createFileRoute("/step0-what-is-effect")({
   component: Step0Page,
@@ -107,6 +108,7 @@ function ClockDemo({ kind }: { kind: "bad" | "good" }) {
             </Text>
             <Button
               color="red"
+              leftSection={<IconRefresh size={14} />}
               onClick={() => window.location.reload()}
               size="xs"
               variant="light"
@@ -170,7 +172,7 @@ function Step0Page() {
           </Text>
           <Alert
             color="blue"
-            icon={<span>🧪</span>}
+            icon={<IconFlask size={20} />}
             title="ログに effect が2回出るのはなぜ？"
             variant="light"
           >
@@ -183,9 +185,7 @@ function Step0Page() {
           </Alert>
         </Stack>
       }
-      phrase={phrases.step0}
-      stepLabel="Step 0"
-      title="useEffectとは何か"
+      step={getStep("/step0-what-is-effect")}
       variants={[
         {
           code: goodCode,
@@ -193,7 +193,9 @@ function Step0Page() {
           demo: <ClockDemo kind="good" />,
           description:
             "クリーンアップを正しく書いた時計。表示OFF（アンマウント）でcleanupログが出て interval が止まること、StrictMode でも時計は正しく1秒に1進むことを確認してください。",
-          label: "正しい実装 😇",
+          icon: IconCircleCheck,
+          iconColor: "teal",
+          label: "正しい実装",
           value: "good",
         },
         {
@@ -202,7 +204,9 @@ function Step0Page() {
           demo: <ClockDemo kind="bad" />,
           description:
             "クリーンアップを書き忘れた時計。StrictMode の二重実行により interval が2本残り、時計が2倍速になります。表示OFF→ONを繰り返すと、リークした interval のログがどんどん増えていきます。",
-          label: "クリーンアップ忘れ 😈",
+          icon: IconBug,
+          iconColor: "red",
+          label: "クリーンアップ忘れ",
           value: "bad",
         },
       ]}

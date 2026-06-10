@@ -1,11 +1,12 @@
 import { Alert, Avatar, Group, SegmentedControl, Stack, Text, Textarea } from "@mantine/core";
+import { IconBug, IconCircleCheck, IconMasksTheater } from "@tabler/icons-react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 
 import { DemoLayout } from "../components/DemoLayout";
 import { useEventLog } from "../components/EventLog";
 import { RenderCounter, useRenderCount } from "../components/RenderCounter";
-import { phrases } from "../content/phrases";
+import { getStep } from "../content/steps";
 
 export const Route = createFileRoute("/step3-reset-with-key")({
   component: Step3Page,
@@ -174,16 +175,16 @@ function Step3Page() {
           リセット）ではその矛盾レンダーが存在しません。
         </Text>
       }
-      phrase={phrases.step3}
-      stepLabel="Step 3"
-      title="props 変更時の state リセットは key で"
+      step={getStep("/step3-reset-with-key")}
       variants={[
         {
           code: badCode,
           demo: <UserSwitchDemo kind="bad" />,
           description:
             'userId を useEffect で監視して setComment("") するパターン。切り替えのたびに「矛盾した表示 → effect → 再レンダー」と余計な1往復が発生します。',
-          label: "Bad 😈",
+          icon: IconBug,
+          iconColor: "red",
+          label: "Bad",
           value: "bad",
         },
         {
@@ -191,12 +192,14 @@ function Step3Page() {
           demo: <UserSwitchDemo kind="good" />,
           description:
             "key={userId} でコンポーネントごと作り直すパターン。リセット用のコードは1行も書いていないのに、切り替えた瞬間から入力欄は空です。レンダー回数が毎回1に戻るのは「別のコンポーネントとして生まれ直した」証拠です。",
-          label: "Good 😇",
+          icon: IconCircleCheck,
+          iconColor: "teal",
+          label: "Good",
           value: "good",
         },
       ]}
     >
-      <Alert color="grape" icon={<span>🎬</span>} title="ネタばらし" variant="light">
+      <Alert color="grape" icon={<IconMasksTheater size={20} />} title="ネタばらし" variant="light">
         <Text size="sm">
           実はこのアプリの Bad / Good 切り替え自体が、まさにこの key リセットで実装されています。
           切り替えるたびにデモの state（入力内容やレンダー回数）が初期化されていたのは、 DemoLayout

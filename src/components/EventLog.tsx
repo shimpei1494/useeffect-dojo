@@ -1,4 +1,15 @@
-import { ActionIcon, Badge, Group, Paper, ScrollArea, Stack, Text, Tooltip } from "@mantine/core";
+import {
+  ActionIcon,
+  Badge,
+  Group,
+  HoverCard,
+  Paper,
+  ScrollArea,
+  Stack,
+  Text,
+  Tooltip,
+} from "@mantine/core";
+import { IconHelp, IconTrash } from "@tabler/icons-react";
 import {
   type ReactNode,
   createContext,
@@ -33,6 +44,16 @@ const kindColor: Record<LogKind, string> = {
   fetch: "cyan",
   info: "gray",
   render: "green",
+};
+
+// パネルの凡例（ヘルプアイコン）に表示する各種別の説明
+const kindDescription: Record<LogKind, string> = {
+  cleanup: "effect のクリーンアップが実行された",
+  effect: "useEffect が実行された",
+  event: "ユーザー操作（クリック・入力など）",
+  fetch: "リクエストの送信・応答",
+  info: "その他の補足情報",
+  render: "コンポーネントが画面に反映された（コミット）",
 };
 
 type Action = { kind: LogKind; message: string; time: string; type: "log" } | { type: "clear" };
@@ -120,9 +141,33 @@ export function EventLogPanel({ maxHeight = 260 }: { maxHeight?: number }) {
   return (
     <Paper p="sm" radius="md" withBorder>
       <Group justify="space-between" mb="xs">
-        <Text fw={600} size="sm">
-          イベントログ
-        </Text>
+        <Group gap={6}>
+          <Text fw={600} size="sm">
+            イベントログ
+          </Text>
+          <HoverCard shadow="md" width={300}>
+            <HoverCard.Target>
+              <ActionIcon aria-label="バッジの凡例" color="gray" size="sm" variant="subtle">
+                <IconHelp size={16} />
+              </ActionIcon>
+            </HoverCard.Target>
+            <HoverCard.Dropdown>
+              <Stack gap={6}>
+                <Text fw={600} size="xs">
+                  バッジの意味
+                </Text>
+                {(Object.keys(kindDescription) as LogKind[]).map((kind) => (
+                  <Group gap="xs" key={kind} wrap="nowrap">
+                    <Badge color={kindColor[kind]} size="xs" variant="light" w={64}>
+                      {kind}
+                    </Badge>
+                    <Text size="xs">{kindDescription[kind]}</Text>
+                  </Group>
+                ))}
+              </Stack>
+            </HoverCard.Dropdown>
+          </HoverCard>
+        </Group>
         <Tooltip label="ログをクリア">
           <ActionIcon
             aria-label="ログをクリア"
@@ -130,7 +175,7 @@ export function EventLogPanel({ maxHeight = 260 }: { maxHeight?: number }) {
             onClick={actions.clear}
             variant="subtle"
           >
-            🗑️
+            <IconTrash size={16} />
           </ActionIcon>
         </Tooltip>
       </Group>

@@ -2,6 +2,7 @@ import {
   ActionIcon,
   Badge,
   Group,
+  HoverCard,
   Loader,
   Paper,
   ScrollArea,
@@ -9,6 +10,7 @@ import {
   Text,
   Tooltip,
 } from "@mantine/core";
+import { IconHelp, IconTrash } from "@tabler/icons-react";
 import {
   type ReactNode,
   createContext,
@@ -149,9 +151,35 @@ export function NetworkLogPanel({ maxHeight = 260 }: { maxHeight?: number }) {
   return (
     <Paper p="sm" radius="md" withBorder>
       <Group justify="space-between" mb="xs">
-        <Text fw={600} size="sm">
-          ネットワークログ
-        </Text>
+        <Group gap={6}>
+          <Text fw={600} size="sm">
+            ネットワークログ
+          </Text>
+          <HoverCard shadow="md" width={300}>
+            <HoverCard.Target>
+              <ActionIcon aria-label="見方の説明" color="gray" size="sm" variant="subtle">
+                <IconHelp size={16} />
+              </ActionIcon>
+            </HoverCard.Target>
+            <HoverCard.Dropdown>
+              <Stack gap={6}>
+                <Text size="xs">
+                  丸数字はリクエストの送信順です。行の並びも送信順なので、所要msがバラバラだと
+                  完了の順番が前後します。
+                </Text>
+                <Group gap="xs" wrap="nowrap">
+                  <Badge color="red" size="xs" variant="filled">
+                    逆転!
+                  </Badge>
+                  <Text size="xs">
+                    自分より後に送ったリクエストが先に完了したあとで届いた応答。Bad
+                    実装ではこれが画面を古い結果で上書きします。
+                  </Text>
+                </Group>
+              </Stack>
+            </HoverCard.Dropdown>
+          </HoverCard>
+        </Group>
         <Tooltip label="ログをクリア">
           <ActionIcon
             aria-label="ログをクリア"
@@ -159,7 +187,7 @@ export function NetworkLogPanel({ maxHeight = 260 }: { maxHeight?: number }) {
             onClick={actions.clear}
             variant="subtle"
           >
-            🗑️
+            <IconTrash size={16} />
           </ActionIcon>
         </Tooltip>
       </Group>
