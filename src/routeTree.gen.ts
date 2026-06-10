@@ -9,38 +9,195 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as Step6SsrLoaderRouteImport } from './routes/step6-ssr-loader'
+import { Route as Step5CustomHooksRouteImport } from './routes/step5-custom-hooks'
+import { Route as Step4DataFetchingRouteImport } from './routes/step4-data-fetching'
+import { Route as Step3ResetWithKeyRouteImport } from './routes/step3-reset-with-key'
+import { Route as Step2EventHandlerRouteImport } from './routes/step2-event-handler'
+import { Route as Step1DerivedStateRouteImport } from './routes/step1-derived-state'
+import { Route as Step0WhatIsEffectRouteImport } from './routes/step0-what-is-effect'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as ApiSearchRouteImport } from './routes/api/search'
 
+const Step6SsrLoaderRoute = Step6SsrLoaderRouteImport.update({
+  id: '/step6-ssr-loader',
+  path: '/step6-ssr-loader',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const Step5CustomHooksRoute = Step5CustomHooksRouteImport.update({
+  id: '/step5-custom-hooks',
+  path: '/step5-custom-hooks',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const Step4DataFetchingRoute = Step4DataFetchingRouteImport.update({
+  id: '/step4-data-fetching',
+  path: '/step4-data-fetching',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const Step3ResetWithKeyRoute = Step3ResetWithKeyRouteImport.update({
+  id: '/step3-reset-with-key',
+  path: '/step3-reset-with-key',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const Step2EventHandlerRoute = Step2EventHandlerRouteImport.update({
+  id: '/step2-event-handler',
+  path: '/step2-event-handler',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const Step1DerivedStateRoute = Step1DerivedStateRouteImport.update({
+  id: '/step1-derived-state',
+  path: '/step1-derived-state',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const Step0WhatIsEffectRoute = Step0WhatIsEffectRouteImport.update({
+  id: '/step0-what-is-effect',
+  path: '/step0-what-is-effect',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiSearchRoute = ApiSearchRouteImport.update({
+  id: '/api/search',
+  path: '/api/search',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/step0-what-is-effect': typeof Step0WhatIsEffectRoute
+  '/step1-derived-state': typeof Step1DerivedStateRoute
+  '/step2-event-handler': typeof Step2EventHandlerRoute
+  '/step3-reset-with-key': typeof Step3ResetWithKeyRoute
+  '/step4-data-fetching': typeof Step4DataFetchingRoute
+  '/step5-custom-hooks': typeof Step5CustomHooksRoute
+  '/step6-ssr-loader': typeof Step6SsrLoaderRoute
+  '/api/search': typeof ApiSearchRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/step0-what-is-effect': typeof Step0WhatIsEffectRoute
+  '/step1-derived-state': typeof Step1DerivedStateRoute
+  '/step2-event-handler': typeof Step2EventHandlerRoute
+  '/step3-reset-with-key': typeof Step3ResetWithKeyRoute
+  '/step4-data-fetching': typeof Step4DataFetchingRoute
+  '/step5-custom-hooks': typeof Step5CustomHooksRoute
+  '/step6-ssr-loader': typeof Step6SsrLoaderRoute
+  '/api/search': typeof ApiSearchRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/step0-what-is-effect': typeof Step0WhatIsEffectRoute
+  '/step1-derived-state': typeof Step1DerivedStateRoute
+  '/step2-event-handler': typeof Step2EventHandlerRoute
+  '/step3-reset-with-key': typeof Step3ResetWithKeyRoute
+  '/step4-data-fetching': typeof Step4DataFetchingRoute
+  '/step5-custom-hooks': typeof Step5CustomHooksRoute
+  '/step6-ssr-loader': typeof Step6SsrLoaderRoute
+  '/api/search': typeof ApiSearchRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/step0-what-is-effect'
+    | '/step1-derived-state'
+    | '/step2-event-handler'
+    | '/step3-reset-with-key'
+    | '/step4-data-fetching'
+    | '/step5-custom-hooks'
+    | '/step6-ssr-loader'
+    | '/api/search'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/step0-what-is-effect'
+    | '/step1-derived-state'
+    | '/step2-event-handler'
+    | '/step3-reset-with-key'
+    | '/step4-data-fetching'
+    | '/step5-custom-hooks'
+    | '/step6-ssr-loader'
+    | '/api/search'
+  id:
+    | '__root__'
+    | '/'
+    | '/step0-what-is-effect'
+    | '/step1-derived-state'
+    | '/step2-event-handler'
+    | '/step3-reset-with-key'
+    | '/step4-data-fetching'
+    | '/step5-custom-hooks'
+    | '/step6-ssr-loader'
+    | '/api/search'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  Step0WhatIsEffectRoute: typeof Step0WhatIsEffectRoute
+  Step1DerivedStateRoute: typeof Step1DerivedStateRoute
+  Step2EventHandlerRoute: typeof Step2EventHandlerRoute
+  Step3ResetWithKeyRoute: typeof Step3ResetWithKeyRoute
+  Step4DataFetchingRoute: typeof Step4DataFetchingRoute
+  Step5CustomHooksRoute: typeof Step5CustomHooksRoute
+  Step6SsrLoaderRoute: typeof Step6SsrLoaderRoute
+  ApiSearchRoute: typeof ApiSearchRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/step6-ssr-loader': {
+      id: '/step6-ssr-loader'
+      path: '/step6-ssr-loader'
+      fullPath: '/step6-ssr-loader'
+      preLoaderRoute: typeof Step6SsrLoaderRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/step5-custom-hooks': {
+      id: '/step5-custom-hooks'
+      path: '/step5-custom-hooks'
+      fullPath: '/step5-custom-hooks'
+      preLoaderRoute: typeof Step5CustomHooksRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/step4-data-fetching': {
+      id: '/step4-data-fetching'
+      path: '/step4-data-fetching'
+      fullPath: '/step4-data-fetching'
+      preLoaderRoute: typeof Step4DataFetchingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/step3-reset-with-key': {
+      id: '/step3-reset-with-key'
+      path: '/step3-reset-with-key'
+      fullPath: '/step3-reset-with-key'
+      preLoaderRoute: typeof Step3ResetWithKeyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/step2-event-handler': {
+      id: '/step2-event-handler'
+      path: '/step2-event-handler'
+      fullPath: '/step2-event-handler'
+      preLoaderRoute: typeof Step2EventHandlerRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/step1-derived-state': {
+      id: '/step1-derived-state'
+      path: '/step1-derived-state'
+      fullPath: '/step1-derived-state'
+      preLoaderRoute: typeof Step1DerivedStateRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/step0-what-is-effect': {
+      id: '/step0-what-is-effect'
+      path: '/step0-what-is-effect'
+      fullPath: '/step0-what-is-effect'
+      preLoaderRoute: typeof Step0WhatIsEffectRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/': {
       id: '/'
       path: '/'
@@ -48,11 +205,26 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/search': {
+      id: '/api/search'
+      path: '/api/search'
+      fullPath: '/api/search'
+      preLoaderRoute: typeof ApiSearchRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  Step0WhatIsEffectRoute: Step0WhatIsEffectRoute,
+  Step1DerivedStateRoute: Step1DerivedStateRoute,
+  Step2EventHandlerRoute: Step2EventHandlerRoute,
+  Step3ResetWithKeyRoute: Step3ResetWithKeyRoute,
+  Step4DataFetchingRoute: Step4DataFetchingRoute,
+  Step5CustomHooksRoute: Step5CustomHooksRoute,
+  Step6SsrLoaderRoute: Step6SsrLoaderRoute,
+  ApiSearchRoute: ApiSearchRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

@@ -1,8 +1,31 @@
-# TanStack Start スターターテンプレート
+# useEffect道場 🥋
 
-> [lightsound/tanstack-start-start](https://github.com/lightsound/tanstack-start-start) をベースに、Tailwind CSS を [Mantine](https://mantine.dev/) に置き換えた自分用テンプレートです。
+React の useEffect を「正しく理解し、可能な限り使わない・隠蔽する」ことを体験的に学ぶショーケース型アプリ。レンダー回数の増加・StrictMode の二重実行・レースコンディションなどの問題を、自分の操作で発生させて目の前で観察できます。
 
-[TanStack Start](https://tanstack.com/start) と [TanStack Router](https://tanstack.com/router) を使った最小構成のアプリケーションテンプレート。開発・ビルド・フォーマット・リント・テストは [Vite+](https://viteplus.dev/) で統一管理。
+- 各 Step は 1 ルート = Zenn 記事の 1 章に対応（Step 0〜6）
+- 各お題は Bad / Good をワンタップで切り替えて比較
+- 仕様の詳細は [docs/implementation-plan.md](docs/implementation-plan.md) を参照
+
+| ルート                  | 内容                                                |
+| ----------------------- | --------------------------------------------------- |
+| `/`                     | Step 一覧と判断フローチャート                       |
+| `/step0-what-is-effect` | useEffect の正しい用途（タイマー + クリーンアップ） |
+| `/step1-derived-state`  | 派生状態に useEffect は要らない                     |
+| `/step2-event-handler`  | イベント起因の処理はハンドラへ                      |
+| `/step3-reset-with-key` | props 変更時の state リセットは key で              |
+| `/step4-data-fetching`  | データフェッチの闇（レースコンディション）          |
+| `/step5-custom-hooks`   | カスタムフックによる隠蔽                            |
+| `/step6-ssr-loader`     | loader + server function で useEffect ゼロ          |
+
+> ⚠️ 教材の都合で StrictMode は常に ON、`/api/search` にはわざと 300〜2000ms のランダム遅延が入っています。
+
+---
+
+## ベーステンプレート
+
+> [lightsound/tanstack-start-start](https://github.com/lightsound/tanstack-start-start) をベースに、Tailwind CSS を [Mantine](https://mantine.dev/) に置き換えた [テンプレート](https://github.com/shimpei1494/tanstack-start-start-mantine) から開始。
+
+[TanStack Start](https://tanstack.com/start) と [TanStack Router](https://tanstack.com/router) を使ったアプリケーション。開発・ビルド・フォーマット・リント・テストは [Vite+](https://viteplus.dev/) で統一管理。
 
 ## 含まれるもの
 

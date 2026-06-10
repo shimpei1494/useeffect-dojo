@@ -1,0 +1,216 @@
+import { Group, List, Stack, Text, TextInput } from "@mantine/core";
+import { createFileRoute } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
+
+import { CodeBlock } from "../components/CodeBlock";
+import { DemoLayout } from "../components/DemoLayout";
+import { useEventLog, useRenderLogger } from "../components/EventLog";
+import { RenderCounter, useRenderCount } from "../components/RenderCounter";
+import { phrases } from "../content/phrases";
+
+export const Route = createFileRoute("/step1-derived-state")({
+  component: Step1Page,
+});
+
+// 商品リスト（ローカル定数）。フィルター対象のデータ
+const products = [
+  "ワイヤレスキーボード",
+  "ワイヤレスマウス",
+  "メカニカルキーボード",
+  "ゲーミングマウス",
+  "USBハブ",
+  "USBケーブル",
+  "モニターアーム",
+  "モニターライト",
+  "ウェブカメラ",
+  "ヘッドセット",
+  "スピーカー",
+  "マイクスタンド",
+  "ノートPCスタンド",
+  "デスクマット",
+  "電源タップ",
+  "外付けSSD",
+  "ドッキングステーション",
+  "トラックボール",
+  "リストレスト",
+  "ケーブルオーガナイザー",
+];
+
+function filterProducts(query: string): string[] {
+  return products.filter((name) => name.includes(query.trim()));
+}
+
+// --- Bad: フィルター結果を state に持ち、useEffect で同期する ---
+
+function BadDemo() {
+  const renderCount = useRenderCount();
+  useRenderLogger("SearchBad");
+  const { log } = useEventLog();
+
+  const [query, setQuery] = useState("");
+  // 😈 レンダー結果から計算できる値を state にしてしまっている
+  const [filteredItems, setFilteredItems] = useState(products);
+
+  // 😈 query を監視して再計算 → setState → もう1回レンダー
+  useEffect(() => {
+    log("effect", `effect 実行: query="${query}" で再計算して setFilteredItems`);
+    setFilteredItems(filterProducts(query));
+  }, [query, log]);
+
+  return (
+    <SearchDemoView
+      filteredItems={filteredItems}
+      onQueryChange={setQuery}
+      query={query}
+      renderCount={renderCount}
+    />
+  );
+}
+
+// --- Good: レンダー中にただ計算する ---
+
+function GoodDemo() {
+  const renderCount = useRenderCount();
+  useRenderLogger("SearchGood");
+
+  const [query, setQuery] = useState("");
+  // 😇 state も effect も不要。レンダー中に計算するだけ
+  const filteredItems = filterProducts(query);
+
+  return (
+    <SearchDemoView
+      filteredItems={filteredItems}
+      onQueryChange={setQuery}
+      query={query}
+      renderCount={renderCount}
+    />
+  );
+}
+
+// 表示部分は Bad / Good で共通
+function SearchDemoView(props: {
+  filteredItems: string[];
+  onQueryChange: (value: string) => void;
+  query: string;
+  renderCount: number;
+}) {
+  return (
+    <Stack gap="sm">
+      <Group justify="space-between">
+        <Text fw={600} size="sm">
+          商品検索（全{products.length}件）
+        </Text>
+        <RenderCounter count={props.renderCount} />
+      </Group>
+      <TextInput
+        onChange={(e) => props.onQueryChange(e.currentTarget.value)}
+        placeholder="例: キーボード"
+        value={props.query}
+      />
+      <Text c="dimmed" size="xs">
+        {props.filteredItems.length}件ヒット
+      </Text>
+      <List size="sm" spacing={2}>
+        {props.filteredItems.map((name) => (
+          <List.Item key={name}>{name}</List.Item>
+        ))}
+      </List>
+    </Stack>
+  );
+}
+
+// 表示用コード（実装からログ呼び出しを除いたもの。実装と乖離させないこと）
+const badCode = `
+function SearchBad() {
+  const [query, setQuery] = useState("");
+  // 😈 レンダー結果から計算できる値を state にしてしまっている
+  const [filteredItems, setFilteredItems] = useState(products);
+
+  // 😈 query が変わるたびに effect で再計算して setState
+  //    → 1入力につき「入力反映のレンダー」+「setState によるレンダー」の2回走る
+  useEffect(() => {
+    setFilteredItems(products.filter((name) => name.includes(query)));
+  }, [query]);
+
+  return (
+    <>
+      <TextInput value={query} onChange={(e) => setQuery(e.currentTarget.value)} />
+      <ItemList items={filteredItems} />
+    </>
+  );
+}
+`;
+
+const goodCode = `
+function SearchGood() {
+  const [query, setQuery] = useState("");
+
+  // 😇 レンダー中にただ計算する。state も effect も不要
+  const filteredItems = products.filter((name) => name.includes(query));
+
+  return (
+    <>
+      <TextInput value={query} onChange={(e) => setQuery(e.currentTarget.value)} />
+      <ItemList items={filteredItems} />
+    </>
+  );
+}
+`;
+
+const memoCode = `
+// 発展: フィルターが重い計算なら useMemo で「query が変わったときだけ」再計算する。
+// それでも effect + state より速い（余計なレンダーが発生しない）
+const filteredItems = useMemo(
+  () => products.filter((name) => name.includes(query)),
+  [query],
+);
+`;
+
+function Step1Page() {
+  return (
+    <DemoLayout
+      description={
+        <Text size="sm">
+          商品リストをテキストで絞り込む検索フォームです。検索ボックスに1文字入力するたびに、
+          <Text component="span" fw={600}>
+            レンダー回数
+          </Text>
+          がいくつ増えるかを Bad / Good で比べてみてください。イベントログにも注目（Bad
+          では入力のたびに effect が走り、そのあとにもう1回レンダーが発生します）。
+        </Text>
+      }
+      phrase={phrases.step1}
+      stepLabel="Step 1"
+      title="派生状態に useEffect は要らない"
+      variants={[
+        {
+          code: badCode,
+          demo: <BadDemo />,
+          description:
+            "フィルター結果を state に持ち、useEffect で同期するパターン。動きはしますが、1入力ごとに古い結果で1回レンダー → effect → setState でもう1回レンダー、と無駄が発生します。",
+          label: "Bad 😈",
+          value: "bad",
+        },
+        {
+          code: goodCode,
+          demo: <GoodDemo />,
+          description:
+            "フィルター結果はレンダー中に計算するだけ。state も effect も消え、1入力 = 1レンダーになります。イベントログから effect の行が消えることを確認してください。",
+          label: "Good 😇",
+          value: "good",
+        },
+      ]}
+    >
+      <Stack gap="xs">
+        <Text fw={600} size="sm">
+          発展: 計算が重い場合は useMemo
+        </Text>
+        <CodeBlock code={memoCode} title="useMemo 版（Good の発展形）" />
+        <Text c="dimmed" size="sm">
+          「再計算を減らしたい」が動機なら必要なのはメモ化（useMemo）であって、state + effect
+          ではありません。
+        </Text>
+      </Stack>
+    </DemoLayout>
+  );
+}
