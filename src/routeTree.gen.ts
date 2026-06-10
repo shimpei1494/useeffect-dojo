@@ -9,8 +9,14 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as Step1DerivedStateRouteImport } from './routes/step1-derived-state'
 import { Route as IndexRouteImport } from './routes/index'
 
+const Step1DerivedStateRoute = Step1DerivedStateRouteImport.update({
+  id: '/step1-derived-state',
+  path: '/step1-derived-state',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
@@ -19,28 +25,39 @@ const IndexRoute = IndexRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/step1-derived-state': typeof Step1DerivedStateRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/step1-derived-state': typeof Step1DerivedStateRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/step1-derived-state': typeof Step1DerivedStateRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths: '/' | '/step1-derived-state'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to: '/' | '/step1-derived-state'
+  id: '__root__' | '/' | '/step1-derived-state'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  Step1DerivedStateRoute: typeof Step1DerivedStateRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/step1-derived-state': {
+      id: '/step1-derived-state'
+      path: '/step1-derived-state'
+      fullPath: '/step1-derived-state'
+      preLoaderRoute: typeof Step1DerivedStateRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/': {
       id: '/'
       path: '/'
@@ -53,6 +70,7 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  Step1DerivedStateRoute: Step1DerivedStateRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
