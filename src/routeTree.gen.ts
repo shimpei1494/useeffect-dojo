@@ -14,6 +14,7 @@ import { Route as Step2EventHandlerRouteImport } from './routes/step2-event-hand
 import { Route as Step1DerivedStateRouteImport } from './routes/step1-derived-state'
 import { Route as Step0WhatIsEffectRouteImport } from './routes/step0-what-is-effect'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as ApiSearchRouteImport } from './routes/api/search'
 
 const Step3ResetWithKeyRoute = Step3ResetWithKeyRouteImport.update({
   id: '/step3-reset-with-key',
@@ -40,6 +41,11 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiSearchRoute = ApiSearchRouteImport.update({
+  id: '/api/search',
+  path: '/api/search',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -47,6 +53,7 @@ export interface FileRoutesByFullPath {
   '/step1-derived-state': typeof Step1DerivedStateRoute
   '/step2-event-handler': typeof Step2EventHandlerRoute
   '/step3-reset-with-key': typeof Step3ResetWithKeyRoute
+  '/api/search': typeof ApiSearchRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -54,6 +61,7 @@ export interface FileRoutesByTo {
   '/step1-derived-state': typeof Step1DerivedStateRoute
   '/step2-event-handler': typeof Step2EventHandlerRoute
   '/step3-reset-with-key': typeof Step3ResetWithKeyRoute
+  '/api/search': typeof ApiSearchRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -62,6 +70,7 @@ export interface FileRoutesById {
   '/step1-derived-state': typeof Step1DerivedStateRoute
   '/step2-event-handler': typeof Step2EventHandlerRoute
   '/step3-reset-with-key': typeof Step3ResetWithKeyRoute
+  '/api/search': typeof ApiSearchRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -71,6 +80,7 @@ export interface FileRouteTypes {
     | '/step1-derived-state'
     | '/step2-event-handler'
     | '/step3-reset-with-key'
+    | '/api/search'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -78,6 +88,7 @@ export interface FileRouteTypes {
     | '/step1-derived-state'
     | '/step2-event-handler'
     | '/step3-reset-with-key'
+    | '/api/search'
   id:
     | '__root__'
     | '/'
@@ -85,6 +96,7 @@ export interface FileRouteTypes {
     | '/step1-derived-state'
     | '/step2-event-handler'
     | '/step3-reset-with-key'
+    | '/api/search'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -93,6 +105,7 @@ export interface RootRouteChildren {
   Step1DerivedStateRoute: typeof Step1DerivedStateRoute
   Step2EventHandlerRoute: typeof Step2EventHandlerRoute
   Step3ResetWithKeyRoute: typeof Step3ResetWithKeyRoute
+  ApiSearchRoute: typeof ApiSearchRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -132,6 +145,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/search': {
+      id: '/api/search'
+      path: '/api/search'
+      fullPath: '/api/search'
+      preLoaderRoute: typeof ApiSearchRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -141,6 +161,7 @@ const rootRouteChildren: RootRouteChildren = {
   Step1DerivedStateRoute: Step1DerivedStateRoute,
   Step2EventHandlerRoute: Step2EventHandlerRoute,
   Step3ResetWithKeyRoute: Step3ResetWithKeyRoute,
+  ApiSearchRoute: ApiSearchRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
