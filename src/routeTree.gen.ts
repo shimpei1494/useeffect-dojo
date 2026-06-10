@@ -9,6 +9,7 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as Step6SsrLoaderRouteImport } from './routes/step6-ssr-loader'
 import { Route as Step5CustomHooksRouteImport } from './routes/step5-custom-hooks'
 import { Route as Step4DataFetchingRouteImport } from './routes/step4-data-fetching'
 import { Route as Step3ResetWithKeyRouteImport } from './routes/step3-reset-with-key'
@@ -18,6 +19,11 @@ import { Route as Step0WhatIsEffectRouteImport } from './routes/step0-what-is-ef
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ApiSearchRouteImport } from './routes/api/search'
 
+const Step6SsrLoaderRoute = Step6SsrLoaderRouteImport.update({
+  id: '/step6-ssr-loader',
+  path: '/step6-ssr-loader',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const Step5CustomHooksRoute = Step5CustomHooksRouteImport.update({
   id: '/step5-custom-hooks',
   path: '/step5-custom-hooks',
@@ -67,6 +73,7 @@ export interface FileRoutesByFullPath {
   '/step3-reset-with-key': typeof Step3ResetWithKeyRoute
   '/step4-data-fetching': typeof Step4DataFetchingRoute
   '/step5-custom-hooks': typeof Step5CustomHooksRoute
+  '/step6-ssr-loader': typeof Step6SsrLoaderRoute
   '/api/search': typeof ApiSearchRoute
 }
 export interface FileRoutesByTo {
@@ -77,6 +84,7 @@ export interface FileRoutesByTo {
   '/step3-reset-with-key': typeof Step3ResetWithKeyRoute
   '/step4-data-fetching': typeof Step4DataFetchingRoute
   '/step5-custom-hooks': typeof Step5CustomHooksRoute
+  '/step6-ssr-loader': typeof Step6SsrLoaderRoute
   '/api/search': typeof ApiSearchRoute
 }
 export interface FileRoutesById {
@@ -88,6 +96,7 @@ export interface FileRoutesById {
   '/step3-reset-with-key': typeof Step3ResetWithKeyRoute
   '/step4-data-fetching': typeof Step4DataFetchingRoute
   '/step5-custom-hooks': typeof Step5CustomHooksRoute
+  '/step6-ssr-loader': typeof Step6SsrLoaderRoute
   '/api/search': typeof ApiSearchRoute
 }
 export interface FileRouteTypes {
@@ -100,6 +109,7 @@ export interface FileRouteTypes {
     | '/step3-reset-with-key'
     | '/step4-data-fetching'
     | '/step5-custom-hooks'
+    | '/step6-ssr-loader'
     | '/api/search'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -110,6 +120,7 @@ export interface FileRouteTypes {
     | '/step3-reset-with-key'
     | '/step4-data-fetching'
     | '/step5-custom-hooks'
+    | '/step6-ssr-loader'
     | '/api/search'
   id:
     | '__root__'
@@ -120,6 +131,7 @@ export interface FileRouteTypes {
     | '/step3-reset-with-key'
     | '/step4-data-fetching'
     | '/step5-custom-hooks'
+    | '/step6-ssr-loader'
     | '/api/search'
   fileRoutesById: FileRoutesById
 }
@@ -131,11 +143,19 @@ export interface RootRouteChildren {
   Step3ResetWithKeyRoute: typeof Step3ResetWithKeyRoute
   Step4DataFetchingRoute: typeof Step4DataFetchingRoute
   Step5CustomHooksRoute: typeof Step5CustomHooksRoute
+  Step6SsrLoaderRoute: typeof Step6SsrLoaderRoute
   ApiSearchRoute: typeof ApiSearchRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/step6-ssr-loader': {
+      id: '/step6-ssr-loader'
+      path: '/step6-ssr-loader'
+      fullPath: '/step6-ssr-loader'
+      preLoaderRoute: typeof Step6SsrLoaderRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/step5-custom-hooks': {
       id: '/step5-custom-hooks'
       path: '/step5-custom-hooks'
@@ -203,6 +223,7 @@ const rootRouteChildren: RootRouteChildren = {
   Step3ResetWithKeyRoute: Step3ResetWithKeyRoute,
   Step4DataFetchingRoute: Step4DataFetchingRoute,
   Step5CustomHooksRoute: Step5CustomHooksRoute,
+  Step6SsrLoaderRoute: Step6SsrLoaderRoute,
   ApiSearchRoute: ApiSearchRoute,
 }
 export const routeTree = rootRouteImport
