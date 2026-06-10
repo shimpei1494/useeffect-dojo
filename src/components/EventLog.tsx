@@ -16,7 +16,7 @@ import {
 // 同じ Context にすると、log() を呼んだデモコンポーネント自身が entries の変化で
 // 再レンダーされてしまい、レンダー回数の計測を汚染する（最悪 useRenderLogger が無限ループする）。
 
-export type LogKind = "cleanup" | "effect" | "event" | "fetch" | "info" | "render";
+type LogKind = "cleanup" | "effect" | "event" | "fetch" | "info" | "render";
 
 interface LogEntry {
   id: number;

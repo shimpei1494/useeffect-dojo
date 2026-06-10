@@ -17,7 +17,7 @@ import { NetworkLogPanel, NetworkLogProvider } from "./NetworkLog";
 
 // 各Stepページの骨格。Bad / Good の切り替え・デモ表示・可視化パネル・コード表示をまとめる。
 
-export interface DemoVariant {
+interface DemoVariant {
   /** 切り替えボタンのラベル（例: "Bad 😈"） */
   label: string;
   /** 内部値（例: "bad"） */
