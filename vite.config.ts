@@ -41,6 +41,16 @@ export default defineConfig({
           "no-default-export": "off",
         },
       },
+      {
+        // 教材として「悪い例 / 自前fetchフック」をわざと実装しているファイル。
+        // react-doctor の指摘内容こそがこのアプリの学習テーマなので、ここではオフにする
+        files: ["src/routes/step4-data-fetching.tsx", "src/hooks/useFetch.ts"],
+        rules: {
+          "react-doctor/no-cascading-set-state": "off",
+          "react-doctor/no-fetch-in-effect": "off",
+          "react-doctor/tanstack-start-no-useeffect-fetch": "off",
+        },
+      },
     ],
     plugins: ["react", "react-perf", "import", "jsx-a11y", "promise"],
     rules: {

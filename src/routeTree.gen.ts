@@ -9,6 +9,7 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as Step4DataFetchingRouteImport } from './routes/step4-data-fetching'
 import { Route as Step3ResetWithKeyRouteImport } from './routes/step3-reset-with-key'
 import { Route as Step2EventHandlerRouteImport } from './routes/step2-event-handler'
 import { Route as Step1DerivedStateRouteImport } from './routes/step1-derived-state'
@@ -16,6 +17,11 @@ import { Route as Step0WhatIsEffectRouteImport } from './routes/step0-what-is-ef
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ApiSearchRouteImport } from './routes/api/search'
 
+const Step4DataFetchingRoute = Step4DataFetchingRouteImport.update({
+  id: '/step4-data-fetching',
+  path: '/step4-data-fetching',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const Step3ResetWithKeyRoute = Step3ResetWithKeyRouteImport.update({
   id: '/step3-reset-with-key',
   path: '/step3-reset-with-key',
@@ -53,6 +59,7 @@ export interface FileRoutesByFullPath {
   '/step1-derived-state': typeof Step1DerivedStateRoute
   '/step2-event-handler': typeof Step2EventHandlerRoute
   '/step3-reset-with-key': typeof Step3ResetWithKeyRoute
+  '/step4-data-fetching': typeof Step4DataFetchingRoute
   '/api/search': typeof ApiSearchRoute
 }
 export interface FileRoutesByTo {
@@ -61,6 +68,7 @@ export interface FileRoutesByTo {
   '/step1-derived-state': typeof Step1DerivedStateRoute
   '/step2-event-handler': typeof Step2EventHandlerRoute
   '/step3-reset-with-key': typeof Step3ResetWithKeyRoute
+  '/step4-data-fetching': typeof Step4DataFetchingRoute
   '/api/search': typeof ApiSearchRoute
 }
 export interface FileRoutesById {
@@ -70,6 +78,7 @@ export interface FileRoutesById {
   '/step1-derived-state': typeof Step1DerivedStateRoute
   '/step2-event-handler': typeof Step2EventHandlerRoute
   '/step3-reset-with-key': typeof Step3ResetWithKeyRoute
+  '/step4-data-fetching': typeof Step4DataFetchingRoute
   '/api/search': typeof ApiSearchRoute
 }
 export interface FileRouteTypes {
@@ -80,6 +89,7 @@ export interface FileRouteTypes {
     | '/step1-derived-state'
     | '/step2-event-handler'
     | '/step3-reset-with-key'
+    | '/step4-data-fetching'
     | '/api/search'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -88,6 +98,7 @@ export interface FileRouteTypes {
     | '/step1-derived-state'
     | '/step2-event-handler'
     | '/step3-reset-with-key'
+    | '/step4-data-fetching'
     | '/api/search'
   id:
     | '__root__'
@@ -96,6 +107,7 @@ export interface FileRouteTypes {
     | '/step1-derived-state'
     | '/step2-event-handler'
     | '/step3-reset-with-key'
+    | '/step4-data-fetching'
     | '/api/search'
   fileRoutesById: FileRoutesById
 }
@@ -105,11 +117,19 @@ export interface RootRouteChildren {
   Step1DerivedStateRoute: typeof Step1DerivedStateRoute
   Step2EventHandlerRoute: typeof Step2EventHandlerRoute
   Step3ResetWithKeyRoute: typeof Step3ResetWithKeyRoute
+  Step4DataFetchingRoute: typeof Step4DataFetchingRoute
   ApiSearchRoute: typeof ApiSearchRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/step4-data-fetching': {
+      id: '/step4-data-fetching'
+      path: '/step4-data-fetching'
+      fullPath: '/step4-data-fetching'
+      preLoaderRoute: typeof Step4DataFetchingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/step3-reset-with-key': {
       id: '/step3-reset-with-key'
       path: '/step3-reset-with-key'
@@ -161,6 +181,7 @@ const rootRouteChildren: RootRouteChildren = {
   Step1DerivedStateRoute: Step1DerivedStateRoute,
   Step2EventHandlerRoute: Step2EventHandlerRoute,
   Step3ResetWithKeyRoute: Step3ResetWithKeyRoute,
+  Step4DataFetchingRoute: Step4DataFetchingRoute,
   ApiSearchRoute: ApiSearchRoute,
 }
 export const routeTree = rootRouteImport

@@ -10,6 +10,10 @@ export const Route = createFileRoute("/api/search")({
     handlers: {
       GET: async ({ request }) => {
         const q = new URL(request.url).searchParams.get("q") ?? "";
+        // 「error」と検索すると必ず500を返す（Step 4 Fix3 の自動リトライ体験用）
+        if (q.trim().toLowerCase() === "error") {
+          return Response.json({ message: "わざと失敗しました" }, { status: 500 });
+        }
         const result = await searchItemsWithDelay(q);
         return Response.json(result);
       },
