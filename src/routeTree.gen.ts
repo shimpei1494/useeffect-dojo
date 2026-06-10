@@ -9,6 +9,7 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as Step5CustomHooksRouteImport } from './routes/step5-custom-hooks'
 import { Route as Step4DataFetchingRouteImport } from './routes/step4-data-fetching'
 import { Route as Step3ResetWithKeyRouteImport } from './routes/step3-reset-with-key'
 import { Route as Step2EventHandlerRouteImport } from './routes/step2-event-handler'
@@ -17,6 +18,11 @@ import { Route as Step0WhatIsEffectRouteImport } from './routes/step0-what-is-ef
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ApiSearchRouteImport } from './routes/api/search'
 
+const Step5CustomHooksRoute = Step5CustomHooksRouteImport.update({
+  id: '/step5-custom-hooks',
+  path: '/step5-custom-hooks',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const Step4DataFetchingRoute = Step4DataFetchingRouteImport.update({
   id: '/step4-data-fetching',
   path: '/step4-data-fetching',
@@ -60,6 +66,7 @@ export interface FileRoutesByFullPath {
   '/step2-event-handler': typeof Step2EventHandlerRoute
   '/step3-reset-with-key': typeof Step3ResetWithKeyRoute
   '/step4-data-fetching': typeof Step4DataFetchingRoute
+  '/step5-custom-hooks': typeof Step5CustomHooksRoute
   '/api/search': typeof ApiSearchRoute
 }
 export interface FileRoutesByTo {
@@ -69,6 +76,7 @@ export interface FileRoutesByTo {
   '/step2-event-handler': typeof Step2EventHandlerRoute
   '/step3-reset-with-key': typeof Step3ResetWithKeyRoute
   '/step4-data-fetching': typeof Step4DataFetchingRoute
+  '/step5-custom-hooks': typeof Step5CustomHooksRoute
   '/api/search': typeof ApiSearchRoute
 }
 export interface FileRoutesById {
@@ -79,6 +87,7 @@ export interface FileRoutesById {
   '/step2-event-handler': typeof Step2EventHandlerRoute
   '/step3-reset-with-key': typeof Step3ResetWithKeyRoute
   '/step4-data-fetching': typeof Step4DataFetchingRoute
+  '/step5-custom-hooks': typeof Step5CustomHooksRoute
   '/api/search': typeof ApiSearchRoute
 }
 export interface FileRouteTypes {
@@ -90,6 +99,7 @@ export interface FileRouteTypes {
     | '/step2-event-handler'
     | '/step3-reset-with-key'
     | '/step4-data-fetching'
+    | '/step5-custom-hooks'
     | '/api/search'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -99,6 +109,7 @@ export interface FileRouteTypes {
     | '/step2-event-handler'
     | '/step3-reset-with-key'
     | '/step4-data-fetching'
+    | '/step5-custom-hooks'
     | '/api/search'
   id:
     | '__root__'
@@ -108,6 +119,7 @@ export interface FileRouteTypes {
     | '/step2-event-handler'
     | '/step3-reset-with-key'
     | '/step4-data-fetching'
+    | '/step5-custom-hooks'
     | '/api/search'
   fileRoutesById: FileRoutesById
 }
@@ -118,11 +130,19 @@ export interface RootRouteChildren {
   Step2EventHandlerRoute: typeof Step2EventHandlerRoute
   Step3ResetWithKeyRoute: typeof Step3ResetWithKeyRoute
   Step4DataFetchingRoute: typeof Step4DataFetchingRoute
+  Step5CustomHooksRoute: typeof Step5CustomHooksRoute
   ApiSearchRoute: typeof ApiSearchRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/step5-custom-hooks': {
+      id: '/step5-custom-hooks'
+      path: '/step5-custom-hooks'
+      fullPath: '/step5-custom-hooks'
+      preLoaderRoute: typeof Step5CustomHooksRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/step4-data-fetching': {
       id: '/step4-data-fetching'
       path: '/step4-data-fetching'
@@ -182,6 +202,7 @@ const rootRouteChildren: RootRouteChildren = {
   Step2EventHandlerRoute: Step2EventHandlerRoute,
   Step3ResetWithKeyRoute: Step3ResetWithKeyRoute,
   Step4DataFetchingRoute: Step4DataFetchingRoute,
+  Step5CustomHooksRoute: Step5CustomHooksRoute,
   ApiSearchRoute: ApiSearchRoute,
 }
 export const routeTree = rootRouteImport
