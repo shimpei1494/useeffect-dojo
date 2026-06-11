@@ -26,6 +26,8 @@ interface DemoVariant {
   demo: ReactNode;
   /** 表示するコード（手書き定数。実装と乖離させないこと） */
   code?: string;
+  /** このバリアントでのネットワークログ表示（ページ設定より優先） */
+  showNetworkLog?: boolean;
   /** コードブロックのタイトル */
   codeTitle?: string;
 }
@@ -114,7 +116,7 @@ function DemoBody({ defaultVariant, showNetworkLog = false, variants }: DemoLayo
         <Grid.Col span={{ base: 12, md: 5 }}>
           <Stack gap="sm">
             <EventLogPanel />
-            {showNetworkLog ? <NetworkLogPanel /> : null}
+            {(variant.showNetworkLog ?? showNetworkLog) ? <NetworkLogPanel /> : null}
           </Stack>
         </Grid.Col>
       </Grid>

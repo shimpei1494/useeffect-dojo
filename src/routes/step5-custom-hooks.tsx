@@ -206,7 +206,6 @@ function Step5Page() {
           の検索へのデバウンス適用です。
         </Text>
       }
-      showNetworkLog
       step={getStep("/step5-custom-hooks")}
       variants={[
         {
@@ -241,6 +240,7 @@ function Step5Page() {
           icon: IconBolt,
           iconColor: "yellow",
           label: "応用: デバウンス検索",
+          showNetworkLog: true,
           value: "debounce",
         },
       ]}

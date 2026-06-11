@@ -1,5 +1,6 @@
 import { Alert, Badge, Group, Loader, ScrollArea, Stack, Text, TextInput } from "@mantine/core";
 import { useIsomorphicEffect } from "@mantine/hooks";
+import { IconAlertTriangle } from "@tabler/icons-react";
 import { type ReactNode } from "react";
 
 import type { SearchResponse } from "../server/search";
@@ -78,7 +79,7 @@ export function SearchView(props: {
       {mismatch ? (
         <Alert
           color="red"
-          icon={<span>💥</span>}
+          icon={<IconAlertTriangle size={20} />}
           title="入力と結果がズレています！"
           variant="filled"
         >

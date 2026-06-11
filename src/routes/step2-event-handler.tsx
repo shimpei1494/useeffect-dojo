@@ -153,7 +153,7 @@ function Step2Page() {
           code: badCode,
           demo: <BadForm />,
           description:
-            "submitted state を useEffect で監視して通知を出すパターン。初回マウントのガードが要る・2回目の送信で通知が出ない・直すには余計な setState が要る、と歪みが連鎖します。",
+            "submitted state を useEffect で監視して通知を出すパターン。初回マウントのガードが要る・2回目の送信で通知が出ない、と歪みが連鎖します。さらに送信後に名前欄を編集してみてください。effect の依存配列に name も必要なせいで、1文字打つたびに通知が連発します。",
           icon: IconBug,
           iconColor: "red",
           label: "Bad",

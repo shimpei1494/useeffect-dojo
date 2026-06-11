@@ -103,8 +103,8 @@ function Step6Page() {
         </Text>
         <CodeTabsBlock
           tabs={[
-            { code: step6Code, fileName: "Step6: loader版 😇" },
-            { code: step4BadCode, fileName: "Step4: useEffect版 😈" },
+            { code: step6Code, fileName: "Step6: loader版（Good）" },
+            { code: step4BadCode, fileName: "Step4: useEffect版（Bad）" },
           ]}
         />
         <Text c="dimmed" size="sm">

@@ -99,7 +99,7 @@ function Home() {
                   </Badge>
                 </Group>
                 <Text fw={700}>{step.title}</Text>
-                <Text c={`${step.color}.7`} fw={600} size="xs">
+                <Text c={step.color} fw={600} size="xs">
                   「{step.phrase}」
                 </Text>
                 <Text c="dimmed" size="xs">
@@ -129,7 +129,7 @@ function Home() {
                       <ThemeIcon color="teal" radius="xl" size="sm" variant="light">
                         <IconCheck size={12} />
                       </ThemeIcon>
-                      <Text c="teal.7" size="sm">
+                      <Text c="teal" size="sm">
                         YES <IconArrowRight size={12} style={{ verticalAlign: "middle" }} />{" "}
                         {row.answer}
                       </Text>

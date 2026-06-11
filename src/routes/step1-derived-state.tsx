@@ -178,6 +178,9 @@ function Step1Page() {
           </Text>
           がいくつ増えるかを Bad / Good で比べてみてください。イベントログにも注目（Bad
           では入力のたびに effect が走り、そのあとにもう1回レンダーが発生します）。
+          なお開発モードでは StrictMode の影響でレンダー回数の表示が実際の2倍になります（バッジ横の
+          アイコンにカーソルを乗せると説明が出ます）。絶対値ではなく Bad / Good
+          の差に注目してください。
         </Text>
       }
       step={getStep("/step1-derived-state")}
