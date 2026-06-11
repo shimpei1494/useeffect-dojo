@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 
 import { DemoLayout } from "../components/DemoLayout";
 import { useEventLog } from "../components/EventLog";
+import type { FlowNode } from "../components/FlowDiagram";
 import { RenderCounter, useRenderCount } from "../components/RenderCounter";
 import { getStep } from "../content/steps";
 
@@ -160,6 +161,43 @@ function CommentForm({ userId }: { userId: string }) {
 <CommentForm key={userId} userId={userId} />
 `;
 
+// フロー図: ユーザーのタブを切り替えたときの処理の流れ
+const badFlow: FlowNode[] = [
+  { kind: "event", label: "タブ切替", note: "鈴木さんのタブをクリック" },
+  { kind: "state", label: "setUserId", note: 'userId が "suzuki" に更新される' },
+  {
+    kind: "render",
+    label: "レンダー ①",
+    note: "「鈴木さん宛 + 田中さんへ書いていたコメント」という矛盾した内容で計算される",
+  },
+  { kind: "commit", label: "画面反映 ①", note: "矛盾した画面が一瞬ユーザーに見える（チラつき）" },
+  { kind: "effect", label: "effect 実行", note: "userId の変化を検知" },
+  { kind: "state", label: 'setComment("")', note: "コメントを空に。また更新が走る" },
+  { kind: "render", label: "レンダー ②", note: "空のコメントで再計算" },
+  { kind: "commit", label: "画面反映 ②", note: "ようやく正しい空フォームに" },
+];
+
+const goodFlow: FlowNode[] = [
+  { kind: "event", label: "タブ切替", note: "鈴木さんのタブをクリック" },
+  { kind: "state", label: "setUserId", note: 'userId が "suzuki" に更新される' },
+  {
+    kind: "action",
+    label: "key が変わる",
+    note: "親が key={userId} を渡しているので、React は「別のコンポーネント」と判断",
+  },
+  {
+    kind: "action",
+    label: "作り直し",
+    note: "古いフォームを state ごと破棄し、新しいフォームを生成",
+  },
+  { kind: "render", label: "レンダー", note: "新しいフォームが初期 state（空）で計算される" },
+  {
+    kind: "commit",
+    label: "画面反映",
+    note: "最初から空のフォーム。矛盾した瞬間がそもそも存在しない",
+  },
+];
+
 function Step3Page() {
   return (
     <DemoLayout
@@ -182,6 +220,7 @@ function Step3Page() {
           demo: <UserSwitchDemo kind="bad" />,
           description:
             'userId を useEffect で監視して setComment("") するパターン。切り替えのたびに「矛盾した表示 → effect → 再レンダー」と余計な1往復が発生します。',
+          flow: badFlow,
           icon: IconBug,
           iconColor: "red",
           label: "Bad",
@@ -192,6 +231,7 @@ function Step3Page() {
           demo: <UserSwitchDemo kind="good" />,
           description:
             "key={userId} でコンポーネントごと作り直すパターン。リセット用のコードは1行も書いていないのに、切り替えた瞬間から入力欄は空です。レンダー回数が毎回1に戻るのは「別のコンポーネントとして生まれ直した」証拠です。",
+          flow: goodFlow,
           icon: IconCircleCheck,
           iconColor: "teal",
           label: "Good",

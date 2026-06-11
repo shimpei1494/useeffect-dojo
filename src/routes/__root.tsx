@@ -13,12 +13,10 @@ import {
   ThemeIcon,
   Title,
   Tooltip,
-  useComputedColorScheme,
-  useMantineColorScheme,
 } from "@mantine/core";
 import { useDisclosure } from "@mantine/hooks";
 import { Notifications } from "@mantine/notifications";
-import { IconBrandGithub, IconBrandReact, IconHome, IconMoon, IconSun } from "@tabler/icons-react";
+import { IconBrandGithub, IconBrandReact, IconHome } from "@tabler/icons-react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   HeadContent,
@@ -75,12 +73,12 @@ function RootComponent() {
     <html lang="ja">
       <head>
         <HeadContent />
-        <ColorSchemeScript defaultColorScheme="auto" />
+        <ColorSchemeScript />
       </head>
       <body>
         {/* StrictMode は教材として重要なので必ずONのままにする（開発時の effect 二重実行を観察するため） */}
         <StrictMode>
-          <MantineProvider defaultColorScheme="auto">
+          <MantineProvider>
             <CodeHighlightAdapterProvider adapter={shikiAdapter}>
               <QueryClientProvider client={queryClient}>
                 <Notifications position="top-right" />
@@ -93,25 +91,6 @@ function RootComponent() {
         <Scripts />
       </body>
     </html>
-  );
-}
-
-function ColorSchemeToggle() {
-  const { setColorScheme } = useMantineColorScheme();
-  // SSR と最初のレンダーでは fallback（light）を使い、マウント後に実際の値へ同期する
-  const computed = useComputedColorScheme("light", { getInitialValueInEffect: true });
-
-  return (
-    <Tooltip label={computed === "dark" ? "ライトモードに切り替え" : "ダークモードに切り替え"}>
-      <ActionIcon
-        aria-label="カラースキーム切り替え"
-        onClick={() => setColorScheme(computed === "dark" ? "light" : "dark")}
-        size="lg"
-        variant="default"
-      >
-        {computed === "dark" ? <IconSun size={18} /> : <IconMoon size={18} />}
-      </ActionIcon>
-    </Tooltip>
   );
 }
 
@@ -152,7 +131,6 @@ function AppLayout() {
                 <IconBrandGithub size={18} />
               </ActionIcon>
             </Tooltip>
-            <ColorSchemeToggle />
           </Group>
         </Group>
       </AppShell.Header>

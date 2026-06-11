@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 
 import { DemoLayout } from "../components/DemoLayout";
 import { useEventLog, useRenderLogger } from "../components/EventLog";
+import type { FlowNode } from "../components/FlowDiagram";
 import { getStep } from "../content/steps";
 
 export const Route = createFileRoute("/step2-event-handler")({
@@ -133,6 +134,37 @@ function FormGood() {
 }
 `;
 
+// フロー図: 送信ボタンを押したときの処理の流れ
+const badFlow: FlowNode[] = [
+  { kind: "event", label: "クリック", note: "送信ボタンがクリックされる" },
+  {
+    kind: "state",
+    label: "setSubmitted(true)",
+    note: "「送信された」という事実を state に変換してしまう",
+  },
+  { kind: "render", label: "レンダー", note: "state が変わったので再レンダー" },
+  { kind: "commit", label: "画面反映", note: "画面が更新される（通知はまだ出ない）" },
+  {
+    kind: "effect",
+    label: "effect 実行",
+    note: "submitted の変化を監視していた effect がようやく反応",
+  },
+  {
+    kind: "action",
+    label: "通知を表示",
+    note: "ゴールまで4ステップの遠回り。しかも submitted を戻さないと2回目が動かない",
+  },
+];
+
+const goodFlow: FlowNode[] = [
+  { kind: "event", label: "クリック", note: "送信ボタンがクリックされる" },
+  {
+    kind: "action",
+    label: "通知を表示",
+    note: "ハンドラから直接呼ぶだけ。最短経路で、何度でも動く",
+  },
+];
+
 function Step2Page() {
   return (
     <DemoLayout
@@ -154,6 +186,7 @@ function Step2Page() {
           demo: <BadForm />,
           description:
             "submitted state を useEffect で監視して通知を出すパターン。初回マウントのガードが要る・2回目の送信で通知が出ない、と歪みが連鎖します。さらに送信後に名前欄を編集してみてください。effect の依存配列に name も必要なせいで、1文字打つたびに通知が連発します。",
+          flow: badFlow,
           icon: IconBug,
           iconColor: "red",
           label: "Bad",
@@ -164,6 +197,7 @@ function Step2Page() {
           demo: <GoodForm />,
           description:
             "送信ハンドラの中で直接通知を呼ぶパターン。何度送信しても毎回通知が出て、ガードもリセットも不要。イベントログも「event → 通知」だけのシンプルな経路になります。",
+          flow: goodFlow,
           icon: IconCircleCheck,
           iconColor: "teal",
           label: "Good",

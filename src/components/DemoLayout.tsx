@@ -5,6 +5,7 @@ import { type ReactNode, useState } from "react";
 import type { StepMeta } from "../content/steps";
 import { CodeBlock } from "./CodeBlock";
 import { EventLogPanel, EventLogProvider, useEventLog } from "./EventLog";
+import { FlowDiagram, type FlowNode } from "./FlowDiagram";
 import { NetworkLogPanel, NetworkLogProvider } from "./NetworkLog";
 import { StepHeader } from "./StepHeader";
 import { StepPager } from "./StepPager";
@@ -28,6 +29,8 @@ interface DemoVariant {
   code?: string;
   /** このバリアントでのネットワークログ表示（ページ設定より優先） */
   showNetworkLog?: boolean;
+  /** 処理の流れを可視化するフロー図のノード列 */
+  flow?: FlowNode[];
   /** コードブロックのタイトル */
   codeTitle?: string;
 }
@@ -120,6 +123,13 @@ function DemoBody({ defaultVariant, showNetworkLog = false, variants }: DemoLayo
           </Stack>
         </Grid.Col>
       </Grid>
+      {variant.flow ? (
+        <FlowDiagram
+          key={`${variant.value}-flow`}
+          nodes={variant.flow}
+          title={`${variant.label} の処理の流れ`}
+        />
+      ) : null}
       {variant.code ? (
         <CodeBlock code={variant.code} title={variant.codeTitle ?? `${variant.label} のコード`} />
       ) : null}

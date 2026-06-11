@@ -26,6 +26,7 @@ React の useEffect を「正しく理解し、可能な限り使わない・隠
 通常のアプリでは避けるべき設定・実装を、学習のためにわざと入れています。
 
 - **StrictMode は常に ON** — 開発時の「effect 実行 → クリーンアップ → 再実行」を教材として観察するため。レンダーカウンターの表示値も開発時は実際の 2 倍になります（比率に注目してください）
+- **本番ビルドでは StrictMode の二重実行が行われない**（React の仕様）ため、二重 fetch・2 倍速の時計などは開発モードでのみ再現します。説明文は `import.meta.env.DEV` でビルドごとに自動で切り替わり、StrictMode の動き自体は Step 0 のライフサイクル図（開発モードタブ）でデプロイ版でも学べます
 - **モック検索 API（`/api/search?q=`）は 300〜2000ms のランダム遅延つき** — レースコンディションを高確率で再現するため。`error` と検索すると必ず 500 を返します（Step 4 の自動リトライ体験用）
 - **Bad なコードをわざと実装** — Step 0 のクリーンアップ忘れ、Step 4 の素朴な useEffect fetch など。これらのファイルに限って react-doctor の該当 lint ルールをオフにしています（`vite.config.ts` 参照）
 - **表示用コードは手書きの文字列定数** — 各ページの `badCode` / `goodCode` 等。実装からログ呼び出しを除いたものなので、実装を変えたら定数も更新してください
@@ -78,6 +79,7 @@ src/
     api/search.ts     ランダム遅延つきモック検索API
   components/         共通部品
     DemoLayout.tsx    Stepページの骨格（Bad/Good切り替え・可視化パネル・コード表示）
+    FlowDiagram.tsx   処理の流れをステップ送り/自動再生で追えるフロー図
     EventLog.tsx      effect/cleanup/fetch等のイベントを時系列表示
     NetworkLog.tsx    リクエストの送信順と応答順（逆転の強調表示）
     RenderCounter.tsx レンダー回数の計測・表示（effect不使用）

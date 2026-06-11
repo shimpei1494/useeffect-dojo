@@ -19,6 +19,12 @@ export function useRenderCount(): number {
   return countRef.current;
 }
 
+// 開発モードと本番ビルドで StrictMode の挙動が違うため、説明文を切り替える
+// （import.meta.env.DEV はビルド時に確定する）
+const tooltipText = import.meta.env.DEV
+  ? "開発モードでは StrictMode がレンダーを2回ずつ実行するため、実際の操作回数の2倍になります。絶対値ではなく Bad / Good の差（比率）に注目してください。"
+  : "1回の操作でレンダーが何回増えるかに注目してください（Bad は1操作で2回、Good は1回）。";
+
 /** レンダー回数をバッジ表示する。count には useRenderCount() の戻り値を渡す */
 export function RenderCounter({
   count,
@@ -28,11 +34,7 @@ export function RenderCounter({
   label?: string;
 }) {
   return (
-    <Tooltip
-      label="開発モードでは StrictMode がレンダーを2回ずつ実行するため、実際の操作回数の2倍になります。絶対値ではなく Bad / Good の差（比率）に注目してください。"
-      multiline
-      w={300}
-    >
+    <Tooltip label={tooltipText} multiline w={300}>
       <Group gap={6} style={{ cursor: "help" }} wrap="nowrap">
         <Text c="dimmed" size="xs">
           {label}

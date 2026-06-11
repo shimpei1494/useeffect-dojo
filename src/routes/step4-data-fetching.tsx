@@ -316,8 +316,9 @@ function Step4Page() {
               <SearchBad />
             </FetchLogged>
           ),
-          description:
-            "素朴な useEffect fetch。「react」と素早く打つと、打ち終わったのに古いクエリの結果が表示されることがあります（赤いアラートが出たら再現成功）。マウント直後に同じリクエストが2連発するのは StrictMode の二重実行です。",
+          description: import.meta.env.DEV
+            ? "素朴な useEffect fetch。「react」と素早く打つと、打ち終わったのに古いクエリの結果が表示されることがあります（赤いアラートが出たら再現成功）。マウント直後に同じリクエストが2連発するのは StrictMode の二重実行です。"
+            : "素朴な useEffect fetch。「react」と素早く打つと、打ち終わったのに古いクエリの結果が表示されることがあります（赤いアラートが出たら再現成功）。何度か消して打ち直すと高確率で再現します。",
           icon: IconBug,
           iconColor: "red",
           label: "Bad",

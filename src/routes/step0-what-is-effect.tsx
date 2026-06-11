@@ -1,10 +1,11 @@
-import { Alert, Button, Paper, Stack, Switch, Text } from "@mantine/core";
+import { Alert, Button, Paper, SegmentedControl, Stack, Switch, Text } from "@mantine/core";
 import { IconBug, IconCircleCheck, IconFlask, IconRefresh } from "@tabler/icons-react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 
 import { DemoLayout } from "../components/DemoLayout";
 import { type LogFn, useEventLog } from "../components/EventLog";
+import { FlowDiagram, type FlowNode } from "../components/FlowDiagram";
 import { getStep } from "../content/steps";
 
 export const Route = createFileRoute("/step0-what-is-effect")({
@@ -97,15 +98,25 @@ function ClockDemo({ kind }: { kind: "bad" | "good" }) {
       {kind === "bad" ? (
         <Alert color="red" variant="light">
           <Stack gap="xs">
-            <Text size="sm">
-              時計が
-              <Text component="span" fw={700}>
-                2倍速
+            {import.meta.env.DEV ? (
+              <Text size="sm">
+                時計が
+                <Text component="span" fw={700}>
+                  2倍速
+                </Text>
+                で進んでいませんか？ StrictMode が effect
+                を2回実行したのに、クリーンアップがないので interval
+                が2本とも生き残っています。表示OFF→ONを繰り返すとさらに増えます。リークした interval
+                はリロードするまで止まりません。
               </Text>
-              で進んでいませんか？ StrictMode が effect を2回実行したのに、クリーンアップがないので
-              interval が2本とも生き残っています。表示OFF→ONを繰り返すとさらに増えます。 リークした
-              interval はリロードするまで止まりません。
-            </Text>
+            ) : (
+              <Text size="sm">
+                表示をOFFにしてみてください。時計は消えたのに、イベントログには interval の tick
+                が流れ続けます。アンマウントされたコンポーネントの interval
+                が止められないまま残っている（= リーク）からです。OFF→ONを繰り返すたびに増え、
+                リロードするまで止まりません。
+              </Text>
+            )}
             <Button
               color="red"
               leftSection={<IconRefresh size={14} />}
@@ -156,6 +167,101 @@ function Clock() {
 // = StrictMode の二重実行は、このバグを「目に見える形」にしてくれる仕様
 `;
 
+// --- ライフサイクル図のデータ ---
+
+// 本番（通常）の流れ: マウント → 依存値の変化 → アンマウント
+const lifecycleNormal: FlowNode[] = [
+  { kind: "event", label: "マウント", note: "コンポーネントが画面に追加される" },
+  {
+    kind: "render",
+    label: "レンダー",
+    note: "コンポーネント関数が実行され、表示内容（JSX）が計算される",
+  },
+  {
+    kind: "commit",
+    label: "画面反映",
+    note: "計算結果がDOMに反映され、ユーザーに見える状態になる",
+  },
+  {
+    kind: "effect",
+    label: "effect 実行",
+    note: "画面反映の「後」に useEffect の中身が実行される（タイマー開始・購読など）",
+  },
+  { kind: "state", label: "依存値が変化", note: "依存配列に入れた値が変わる更新が起きると…" },
+  { kind: "render", label: "再レンダー", note: "新しい値で表示内容を再計算" },
+  { kind: "commit", label: "画面反映", note: "画面が新しい内容に更新される" },
+  {
+    kind: "cleanup",
+    label: "クリーンアップ",
+    note: "新しい effect を実行する前に、古い effect の後片付けをする（古いタイマーの停止など）",
+  },
+  { kind: "effect", label: "effect 再実行", note: "新しい値であらためて外部システムと同期する" },
+  { kind: "event", label: "アンマウント", note: "コンポーネントが画面から取り除かれる" },
+  {
+    kind: "cleanup",
+    label: "クリーンアップ",
+    note: "最後の後片付け。これを書き忘れたのが「クリーンアップ忘れ」のバグ",
+  },
+];
+
+// 開発（StrictMode）のマウント時の流れ
+const lifecycleStrict: FlowNode[] = [
+  {
+    kind: "event",
+    label: "マウント",
+    note: "開発モードでは StrictMode が二重実行でバグを検出しようとする",
+  },
+  { kind: "render", label: "レンダー ①", note: "コンポーネント関数が実行される" },
+  {
+    kind: "render",
+    label: "レンダー ②",
+    note: "純粋性チェックのためもう一度実行。レンダー回数バッジが2倍になるのはこのため（結果は捨てられる）",
+  },
+  { kind: "commit", label: "画面反映", note: "画面に反映されるのは1回だけ" },
+  { kind: "effect", label: "effect 実行 ①", note: "useEffect の中身が実行される" },
+  { kind: "cleanup", label: "クリーンアップ", note: "StrictMode がわざとクリーンアップを呼んで…" },
+  {
+    kind: "effect",
+    label: "effect 実行 ②",
+    note: "もう一度 effect を実行。クリーンアップを書き忘れていると古い分が残って二重になり、バグが目に見える（時計が2倍速になる仕組み）",
+  },
+];
+
+function LifecycleSection() {
+  const [mode, setMode] = useState("normal");
+
+  return (
+    <Stack gap="xs">
+      <Text fw={600} size="sm">
+        useEffect のライフサイクル図
+      </Text>
+      <Text c="dimmed" size="sm">
+        いつレンダーされ、いつ effect
+        とクリーンアップが動くのかを、再生ボタンで順に追ってみてください。
+        バッジの色はイベントログと対応しています。
+      </Text>
+      <SegmentedControl
+        data={[
+          { label: "本番（通常の流れ）", value: "normal" },
+          { label: "開発（StrictMode あり）", value: "strict" },
+        ]}
+        onChange={setMode}
+        value={mode}
+        w="fit-content"
+      />
+      <FlowDiagram
+        key={mode}
+        nodes={mode === "normal" ? lifecycleNormal : lifecycleStrict}
+        title={
+          mode === "normal"
+            ? "マウント → 依存値の変化 → アンマウント"
+            : "マウント時（開発モードのみの動き）"
+        }
+      />
+    </Stack>
+  );
+}
+
 function Step0Page() {
   return (
     <DemoLayout
@@ -173,15 +279,28 @@ function Step0Page() {
           <Alert
             color="blue"
             icon={<IconFlask size={20} />}
-            title="ログに effect が2回出るのはなぜ？"
+            title={
+              import.meta.env.DEV
+                ? "ログに effect が2回出るのはなぜ？"
+                : "開発モードでは effect が2回実行されます"
+            }
             variant="light"
           >
-            <Text size="sm">
-              開発時は StrictMode が「effect 実行 → クリーンアップ →
-              もう一度実行」をわざと行います。
-              これはバグ（クリーンアップ忘れなど）を検出するための仕様で、本番ビルドでは1回だけ実行されます。
-              イベントログで「#1 開始 → #1 停止 → #2 開始」という並びを確認してみてください。
-            </Text>
+            {import.meta.env.DEV ? (
+              <Text size="sm">
+                開発時は StrictMode が「effect 実行 → クリーンアップ →
+                もう一度実行」をわざと行います。
+                これはバグ（クリーンアップ忘れなど）を検出するための仕様で、本番ビルドでは1回だけ実行されます。
+                イベントログで「#1 開始 → #1 停止 → #2 開始」という並びを確認してみてください。
+              </Text>
+            ) : (
+              <Text size="sm">
+                いま見ているのは本番ビルドなので effect は1回ずつ実行されますが、開発モードでは
+                StrictMode が「effect 実行 → クリーンアップ →
+                もう一度実行」をわざと行います。これはクリーンアップ忘れなどのバグを検出するための仕様です。
+                その流れは下の「ライフサイクル図」の開発モードタブでも確認できます。
+              </Text>
+            )}
           </Alert>
         </Stack>
       }
@@ -191,8 +310,9 @@ function Step0Page() {
           code: goodCode,
           codeTitle: "正しい実装のコード",
           demo: <ClockDemo kind="good" />,
-          description:
-            "クリーンアップを正しく書いた時計。表示OFF（アンマウント）でcleanupログが出て interval が止まること、StrictMode でも時計は正しく1秒に1進むことを確認してください。",
+          description: import.meta.env.DEV
+            ? "クリーンアップを正しく書いた時計。表示OFF（アンマウント）でcleanupログが出て interval が止まること、StrictMode の二重実行があっても時計は正しく1秒に1進むことを確認してください。"
+            : "クリーンアップを正しく書いた時計。表示OFF（アンマウント）で cleanup ログが出て、interval がきちんと止まることを確認してください。",
           icon: IconCircleCheck,
           iconColor: "teal",
           label: "正しい実装",
@@ -202,14 +322,17 @@ function Step0Page() {
           code: badCode,
           codeTitle: "クリーンアップを書き忘れたコード",
           demo: <ClockDemo kind="bad" />,
-          description:
-            "クリーンアップを書き忘れた時計。StrictMode の二重実行により interval が2本残り、時計が2倍速になります。表示OFF→ONを繰り返すと、リークした interval のログがどんどん増えていきます。",
+          description: import.meta.env.DEV
+            ? "クリーンアップを書き忘れた時計。StrictMode の二重実行により interval が2本残り、時計が2倍速になります。表示OFF→ONを繰り返すと、リークした interval のログがどんどん増えていきます。"
+            : "クリーンアップを書き忘れた時計。表示OFF→ONを繰り返すと、止められなくなった interval のログがどんどん増えていきます（開発モードならさらに、StrictMode の二重実行で時計が2倍速になります）。",
           icon: IconBug,
           iconColor: "red",
           label: "クリーンアップ忘れ",
           value: "bad",
         },
       ]}
-    />
+    >
+      <LifecycleSection />
+    </DemoLayout>
   );
 }

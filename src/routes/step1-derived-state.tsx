@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { CodeBlock } from "../components/CodeBlock";
 import { DemoLayout } from "../components/DemoLayout";
 import { useEventLog, useRenderLogger } from "../components/EventLog";
+import type { FlowNode } from "../components/FlowDiagram";
 import { RenderCounter, useRenderCount } from "../components/RenderCounter";
 import { getStep } from "../content/steps";
 
@@ -167,6 +168,33 @@ const filteredItems = useMemo(
 );
 `;
 
+// フロー図: 1文字入力したときの処理の流れ
+const badFlow: FlowNode[] = [
+  { kind: "event", label: "文字入力", note: "ユーザーが検索ボックスに1文字入力する" },
+  { kind: "state", label: "setQuery", note: "query が新しい値に更新される" },
+  {
+    kind: "render",
+    label: "レンダー ①",
+    note: "新しい query と「古い filteredItems」で表示を計算",
+  },
+  { kind: "commit", label: "画面反映 ①", note: "一瞬、古い検索結果が画面に表示されている" },
+  { kind: "effect", label: "effect 実行", note: "query の変化を検知して、フィルターを再計算" },
+  { kind: "state", label: "setFilteredItems", note: "結果を state に保存。また更新が走る" },
+  { kind: "render", label: "レンダー ②", note: "今度は新しい filteredItems で再計算" },
+  { kind: "commit", label: "画面反映 ②", note: "ようやく正しい結果に。1入力で2往復している" },
+];
+
+const goodFlow: FlowNode[] = [
+  { kind: "event", label: "文字入力", note: "ユーザーが検索ボックスに1文字入力する" },
+  { kind: "state", label: "setQuery", note: "query が新しい値に更新される" },
+  {
+    kind: "render",
+    label: "レンダー",
+    note: "レンダー中にフィルターも一緒に計算する。古い結果が挟まる余地がない",
+  },
+  { kind: "commit", label: "画面反映", note: "1往復で完了。effect の出番はない" },
+];
+
 function Step1Page() {
   return (
     <DemoLayout
@@ -178,9 +206,9 @@ function Step1Page() {
           </Text>
           がいくつ増えるかを Bad / Good で比べてみてください。イベントログにも注目（Bad
           では入力のたびに effect が走り、そのあとにもう1回レンダーが発生します）。
-          なお開発モードでは StrictMode の影響でレンダー回数の表示が実際の2倍になります（バッジ横の
-          アイコンにカーソルを乗せると説明が出ます）。絶対値ではなく Bad / Good
-          の差に注目してください。
+          {import.meta.env.DEV
+            ? " なお開発モードでは StrictMode の影響でレンダー回数の表示が実際の2倍になります（バッジ横のアイコンにカーソルを乗せると説明が出ます）。絶対値ではなく Bad / Good の差に注目してください。"
+            : null}
         </Text>
       }
       step={getStep("/step1-derived-state")}
@@ -190,6 +218,7 @@ function Step1Page() {
           demo: <BadDemo />,
           description:
             "フィルター結果を state に持ち、useEffect で同期するパターン。動きはしますが、1入力ごとに古い結果で1回レンダー → effect → setState でもう1回レンダー、と無駄が発生します。",
+          flow: badFlow,
           icon: IconBug,
           iconColor: "red",
           label: "Bad",
@@ -200,6 +229,7 @@ function Step1Page() {
           demo: <GoodDemo />,
           description:
             "フィルター結果はレンダー中に計算するだけ。state も effect も消え、1入力 = 1レンダーになります。イベントログから effect の行が消えることを確認してください。",
+          flow: goodFlow,
           icon: IconCircleCheck,
           iconColor: "teal",
           label: "Good",
